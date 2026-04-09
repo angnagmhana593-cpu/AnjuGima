@@ -1,0 +1,227 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global AI Translator | සිංහල පරිවර්තක</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4285f4;
+            --success-color: #34a853;
+            --bg-color: #f1f3f4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .translator-container {
+            background: white;
+            width: 95%;
+            max-width: 600px;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #202124;
+            font-weight: 400;
+            margin-bottom: 25px;
+        }
+
+        .lang-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            padding: 8px 15px;
+            margin-bottom: 20px;
+        }
+
+        select {
+            border: none;
+            font-size: 16px;
+            color: var(--primary-color);
+            font-weight: bold;
+            background: transparent;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .swap-icon {
+            color: #5f6368;
+            cursor: pointer;
+            font-size: 18px;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .swap-icon:hover {
+            background: #f8f9fa;
+        }
+
+        .input-area, .output-area {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 1px solid #dadce0;
+            border-radius: 8px;
+            font-size: 18px;
+            box-sizing: border-box;
+            resize: none;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary-color);
+        }
+
+        .output-box {
+            background: #f8f9fa;
+            color: #202124;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-translate { background: var(--primary-color); color: white; }
+        .btn-translate:hover { background: #1a73e8; }
+
+        .btn-copy { background: #e8f0fe; color: var(--primary-color); }
+        .btn-clear { background: #fce8e6; color: #d93025; }
+
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #70757a;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="translator-container">
+    <h2><i class="fas fa-language"></i> AI Translator</h2>
+
+    <div class="lang-bar">
+        <select id="fromLang">
+            <option value="en">English</option>
+            <option value="si">Sinhala (සිංහල)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+        </select>
+
+        <i class="fas fa-exchange-alt swap-icon" onclick="swap()"></i>
+
+        <select id="toLang">
+            <option value="si">Sinhala (සිංහල)</option>
+            <option value="en">English</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+            <option value="fr">French</option>
+            <option value="es">Spanish</option>
+        </select>
+    </div>
+
+    <div class="input-area">
+        <textarea id="inputText" placeholder="Enter text to translate..."></textarea>
+    </div>
+
+    <div class="output-area">
+        <textarea id="outputText" class="output-box" readonly placeholder="Translation results..."></textarea>
+    </div>
+
+    <div class="action-btns">
+        <button class="btn btn-clear" onclick="clearText()"><i class="fas fa-trash"></i> Clear</button>
+        <button class="btn btn-copy" onclick="copyText()"><i class="fas fa-copy"></i> Copy</button>
+    </div>
+    
+    <button class="btn btn-translate" style="width: 100%; margin-top: 10px;" onclick="translateText()">
+        <i class="fas fa-magic"></i> Translate Now
+    </button>
+
+    <div class="footer">Powered by MyMemory AI API • Internet Required</div>
+</div>
+
+<script>
+    // භාෂා මාරු කිරීම (Swap)
+    function swap() {
+        const from = document.getElementById('fromLang');
+        const to = document.getElementById('toLang');
+        const temp = from.value;
+        from.value = to.value;
+        to.value = temp;
+    }
+
+    // පරිවර්තනය කිරීම
+    async function translateText() {
+        const text = document.getElementById('inputText').value;
+        const from = document.getElementById('fromLang').value;
+        const to = document.getElementById('toLang').value;
+        const output = document.getElementById('outputText');
+
+        if (!text.trim()) return;
+
+        output.value = "Translating... පර්වර්තනය වෙමින් පවතී...";
+
+        try {
+            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`);
+            const data = await res.json();
+            output.value = data.responseData.translatedText;
+        } catch (error) {
+            output.value = "Error: Check your internet connection.";
+        }
+    }
+
+    // මැකීම (Clear)
+    function clearText() {
+        document.getElementById('inputText').value = "";
+        document.getElementById('outputText').value = "";
+    }
+
+    // කොපි කිරීම (Copy)
+    function copyText() {
+        const text = document.getElementById('outputText');
+        text.select();
+        document.execCommand('copy');
+        alert("Copied to clipboard!");
+    }
+</script>
+
+</body>
+</html>
